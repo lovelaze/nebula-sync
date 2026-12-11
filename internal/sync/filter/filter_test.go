@@ -66,6 +66,17 @@ func TestFilter_ByType_MultipleNested(t *testing.T) {
 	assert.NotEqual(t, data["reply"].(map[string]any), reply)
 }
 
+func TestFilter_ByType_IncludeSkipsPathsThroughNonObjects(t *testing.T) {
+	data := loadDNSData()
+	keys := []string{"reply.host.force4.typo", "upstreams.0", "reply.host.IPv4"}
+
+	result, err := ByType(Include, keys, data)
+	require.NoError(t, err)
+	assert.Equal(t, map[string]any{
+		"reply": map[string]any{"host": map[string]any{"IPv4": ""}},
+	}, result)
+}
+
 func loadDNSData() map[string]any {
 	file, err := os.ReadFile("../../../testdata/dns.json")
 	if err != nil {

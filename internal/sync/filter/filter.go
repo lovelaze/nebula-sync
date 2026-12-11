@@ -63,20 +63,14 @@ func excludeKeys(jsonData map[string]any, keys []string) map[string]any {
 
 func getNestedValue(data map[string]any, key string) any {
 	keys := strings.Split(key, ".")
-	current := data
-	for i, k := range keys {
-		if next, ok := current[k].(map[string]any); ok {
-			current = next
-			if i == len(keys)-1 {
-				return next
-			}
-		} else if value, ok := current[k]; ok {
-			return value
-		} else {
+	for _, k := range keys[:len(keys)-1] {
+		next, ok := data[k].(map[string]any)
+		if !ok {
 			return nil
 		}
+		data = next
 	}
-	return current
+	return data[keys[len(keys)-1]]
 }
 
 func setNestedValue(target map[string]any, key string, value any) {

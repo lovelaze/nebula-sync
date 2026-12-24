@@ -9,7 +9,7 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-type PiHole struct {
+type PiHole struct { //nolint:recvcheck // Decode has to change the receiver, and String has to work on values
 	URL      *url.URL
 	Password string
 }
@@ -26,7 +26,9 @@ func NewPiHole(host, password string) PiHole {
 	}
 }
 
-func (ph *PiHole) String() string {
+// String leaves out the password. The receiver is a value so that fmt also uses it for PiHole
+// fields that are not pointers, such as when logging the settings.
+func (ph PiHole) String() string {
 	return fmt.Sprintf("{URL:%s}", ph.URL)
 }
 

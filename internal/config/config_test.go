@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/lovelaze/nebula-sync/internal/pihole/model"
 	"github.com/lovelaze/nebula-sync/internal/sync/filter"
 )
 
@@ -191,4 +192,29 @@ func TestConfig_NewConfigSetting(t *testing.T) {
 	assert.NotNil(t, exclude.Filter)
 	assert.Equal(t, filter.Exclude, exclude.Filter.Type)
 	assert.Equal(t, []string{"key1", "key2"}, exclude.Filter.Keys)
+}
+
+func TestConfig_String_HidesSecrets(t *testing.T) {
+	conf := Config{
+		Primary:  model.NewPiHole("http://localhost:1337", "primary-password"),
+		Replicas: []model.PiHole{model.NewPiHole("http://localhost:1338", "replica-password")},
+		Sync: &Sync{
+			WebhookSettings: &WebhookSettings{
+				Success: WebhookRequest{
+					Method:  "POST",
+					URL:     "http://localhost:1339",
+					Headers: map[string]string{"Authorization": "Bearer webhook-token"},
+				},
+			},
+		},
+	}
+
+	s := conf.String()
+
+	assert.NotContains(t, s, "primary-password")
+	assert.NotContains(t, s, "replica-password")
+	assert.NotContains(t, s, "webhook-token")
+	assert.Contains(t, s, "Primary:{URL:http://localhost:1337}")
+	assert.Contains(t, s, "Replicas:[{URL:http://localhost:1338}]")
+	assert.Contains(t, s, "Headers:map[Authorization:****]")
 }

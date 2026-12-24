@@ -236,8 +236,19 @@ func (cs *ConfigFilter) String() string {
 	return fmt.Sprintf("%+v", *cs)
 }
 
-func (wes *WebhookRequest) String() string {
-	return fmt.Sprintf("%+v", *wes)
+// String masks the header values. The receiver is a value so that fmt also uses it for the
+// fields of WebhookSettings.
+func (wes WebhookRequest) String() string {
+	return fmt.Sprintf("{Body:%s Headers:%v Method:%s URL:%s}", wes.Body, wes.MaskedHeaders(), wes.Method, wes.URL)
+}
+
+// MaskedHeaders returns the headers with their values hidden, since they can hold credentials.
+func (wes WebhookRequest) MaskedHeaders() map[string]string {
+	masked := make(map[string]string, len(wes.Headers))
+	for name := range wes.Headers {
+		masked[name] = "****"
+	}
+	return masked
 }
 
 func (wes *WebhookSettings) String() string {

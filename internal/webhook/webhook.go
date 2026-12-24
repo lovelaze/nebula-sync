@@ -67,7 +67,7 @@ func invoke(client *http.Client, settings config.WebhookRequest) error {
 		Str("url", settings.URL).
 		Str("method", settings.Method).
 		Str("body", settings.Body).
-		Interface("headers", settings.Headers).
+		Interface("headers", settings.MaskedHeaders()).
 		Msg("Invoking webhook")
 
 	req, err := http.NewRequestWithContext(

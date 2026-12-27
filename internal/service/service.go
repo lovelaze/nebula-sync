@@ -108,10 +108,15 @@ func (service *Service) runCallbacks(syncError error) {
 	}
 }
 
+// Skip ticks during slow syncs rather than sharing sessions or queuing stale work.
+func scheduledSync(cmd func()) func() {
+	return cron.SkipIfStillRunning(cron.DefaultLogger)(cron.FuncJob(cmd)).Run
+}
+
 func (service *Service) startCron(cmd func()) error {
 	cron := cron.New()
 
-	if _, err := cron.AddFunc(*service.conf.Sync.Cron, cmd); err != nil {
+	if _, err := cron.AddFunc(*service.conf.Sync.Cron, scheduledSync(cmd)); err != nil {
 		return fmt.Errorf("cron job: %w", err)
 	}
 

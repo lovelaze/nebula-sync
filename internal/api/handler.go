@@ -13,5 +13,5 @@ func (s *Server) healthHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) healthy() bool {
-	return len(s.state.Stack) > 0 && s.state.Stack[0].Success
+	return s.state.Healthy()
 }

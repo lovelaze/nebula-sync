@@ -1,10 +1,14 @@
 package sync
 
-import "time"
+import (
+	"sync"
+	"time"
+)
 
 const stackSize = 5
 
 type State struct {
+	mu    sync.RWMutex
 	Stack []Outcome
 }
 
@@ -27,6 +31,8 @@ func NewOutcome(success bool) *Outcome {
 }
 
 func (s *State) Add(outcome Outcome) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	s.Stack = append([]Outcome{outcome}, s.Stack...)
 
 	if len(s.Stack) > stackSize {
@@ -40,4 +46,11 @@ func (s *State) OnSuccess() {
 
 func (s *State) OnFailure(err error) {
 	s.Add(*NewOutcome(false))
+}
+
+// Healthy reads the latest completed result while cron updates the history.
+func (s *State) Healthy() bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return len(s.Stack) > 0 && s.Stack[0].Success
 }

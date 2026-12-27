@@ -43,3 +43,20 @@ func TestState_OnFailure(t *testing.T) {
 	now := time.Now()
 	assert.WithinRange(t, s.Stack[0].Timestamp, now.Add(-1*time.Second), now.Add(1*time.Second))
 }
+
+func TestConcurrentHealth(t *testing.T) {
+	s := NewState()
+	require.False(t, s.Healthy())
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for range 1000 {
+			s.OnSuccess()
+		}
+	}()
+	for range 1000 {
+		_ = s.Healthy()
+	}
+	<-done
+	require.True(t, s.Healthy())
+}

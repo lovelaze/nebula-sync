@@ -161,6 +161,8 @@ WEBHOOK_SYNC_SUCCESS_URL=https://hc-ping.com/{your-slug-or-guid-here}
 WEBHOOK_SYNC_FAILURE_URL=https://hc-ping.com/{your-slug-or-guid-here}/fail
 ```
 
+Other services that use the Healthchecks.io ping format work the same way, e.g. [Heartbell](https://heartbell.dev/?ref=nebula-sync): `https://heartbell.dev/p/{uuid}` for success and `https://heartbell.dev/p/{uuid}/fail` for failure.
+
 ##### Apprise:
 
 ```
